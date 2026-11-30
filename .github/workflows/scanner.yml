@@ -36,3 +36,37 @@ jobs:
           MAX_RUNTIME_MIN: "345"
           QUIET: "1"
         run: python private/scanner.py
+
+  fresh_ob:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - name: Get the private code
+        uses: actions/checkout@v4
+        with:
+          repository: Bavajann2458/s-ob-syncp
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          path: private
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install packages
+        run: pip install requests
+
+      - name: Restore alert memory
+        uses: actions/cache@v4
+        with:
+          path: ob_scanner_state.json
+          key: ob-state-${{ github.run_id }}
+          restore-keys: ob-state-
+
+      - name: Run fresh order block scanner
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN_OB }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID_OB }}
+          MAX_RUNTIME_MIN: "345"
+          QUIET: "1"
+        run: python private/ob_fresh_scanner.py
