@@ -70,3 +70,37 @@ jobs:
           MAX_RUNTIME_MIN: "345"
           QUIET: "1"
         run: python private/ob_fresh_scanner.py
+
+  ob_rsi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - name: Get the private code
+        uses: actions/checkout@v4
+        with:
+          repository: Bavajann2458/s-ob-syncp
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          path: private
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install packages
+        run: pip install requests
+
+      - name: Restore alert memory
+        uses: actions/cache@v4
+        with:
+          path: ob_rsi_state.json
+          key: obrsi-state-${{ github.run_id }}
+          restore-keys: obrsi-state-
+
+      - name: Run order block + RSI scanner
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN_OBRSI }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID_OBRSI }}
+          MAX_RUNTIME_MIN: "345"
+          QUIET: "1"
+        run: python private/ob_rsi_scanner.py
