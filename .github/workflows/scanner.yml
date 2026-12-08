@@ -2,12 +2,12 @@ name: scanner
 
 on:
   schedule:
-    - cron: "0 * * * *"
-  workflow_dispatch:
+    - cron: "0 * * * *"      # every hour; the concurrency rule below keeps only ONE run going
+  workflow_dispatch:          # lets you start it by hand from the Actions tab
 
 concurrency:
   group: scanner
-  cancel-in-progress: false
+  cancel-in-progress: false   # never kill the running scanner, just queue the next one
 
 jobs:
   run:
@@ -17,7 +17,7 @@ jobs:
       - name: Get the private code
         uses: actions/checkout@v4
         with:
-          repository: Bavajann2458/s-ob-syncp
+          repository: YOUR_GITHUB_USERNAME/s-ob-syncp
           token: ${{ secrets.PRIVATE_REPO_TOKEN }}
           path: private
 
@@ -36,112 +36,3 @@ jobs:
           MAX_RUNTIME_MIN: "345"
           QUIET: "1"
         run: python private/scanner.py
-
-  fresh_ob:
-    runs-on: ubuntu-latest
-    timeout-minutes: 355
-    steps:
-      - name: Get the private code
-        uses: actions/checkout@v4
-        with:
-          repository: Bavajann2458/s-ob-syncp
-          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
-          path: private
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Install packages
-        run: pip install requests
-
-      - name: Restore alert memory
-        uses: actions/cache@v4
-        with:
-          path: ob_scanner_state.json
-          key: ob-state-${{ github.run_id }}
-          restore-keys: ob-state-
-
-      - name: Run fresh order block scanner
-        env:
-          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN_OB }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID_OB }}
-          MAX_RUNTIME_MIN: "345"
-          QUIET: "1"
-        run: python private/ob_fresh_scanner.py
-
-  ob_rsi:
-    runs-on: ubuntu-latest
-    timeout-minutes: 355
-    steps:
-      - name: Get the private code
-        uses: actions/checkout@v4
-        with:
-          repository: Bavajann2458/s-ob-syncp
-          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
-          path: private
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Install packages
-        run: pip install requests
-
-      - name: Restore alert memory
-        uses: actions/cache@v4
-        with:
-          path: ob_rsi_state.json
-          key: obrsi-state-${{ github.run_id }}
-          restore-keys: obrsi-state-
-
-      - name: Run order block + RSI scanner
-        env:
-          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN_OBRSI }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID_OBRSI }}
-          MAX_RUNTIME_MIN: "345"
-          QUIET: "1"
-        run: python private/ob_rsi_scanner.py
-name: backtest
-
-on:
-  workflow_dispatch:
-    inputs:
-      settings:
-        description: "Settings box, e.g.  coins=top20 days=30 age=0,9 levels=1,12,123   (empty = all defaults)"
-        required: false
-        default: ""
-
-concurrency:
-  group: backtest
-  cancel-in-progress: false   # a running backtest is never killed; the next one waits
-
-jobs:
-  run:
-    runs-on: ubuntu-latest
-    timeout-minutes: 350
-    steps:
-      - name: Get the private code
-        uses: actions/checkout@v4
-        with:
-          repository: YOUR_GITHUB_USERNAME/s-ob-syncp
-          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
-          path: private
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Install packages
-        run: pip install -r private/requirements.txt
-
-      - name: Run backtest
-        env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          SETTINGS: ${{ github.event.inputs.settings }}
-          QUIET: "1"
-        run: python private/backtest.py
