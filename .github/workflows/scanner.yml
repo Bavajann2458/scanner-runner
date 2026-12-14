@@ -17,7 +17,7 @@ jobs:
       - name: Get the private code
         uses: actions/checkout@v4
         with:
-          repository: YOUR_GITHUB_USERNAME/s-ob-syncp
+          repository: Bavajann2458/s-ob-syncp
           token: ${{ secrets.PRIVATE_REPO_TOKEN }}
           path: private
 
